@@ -1,11 +1,6 @@
 // stdio.c
 #include "stdio.h"
-
-/*=====SERIAL COM PORT DRIVER=====*/
-
-/*=====SERIAL COM PORT DRIVER=====*/
-
-
+#include "drivers/fb_write.h"
 
 
 /*=====FRAMEBUFFER DRIVER=====*/
@@ -33,6 +28,11 @@ unsigned int fb_lenstr(const char* str){
     }
     return i;
 }
+
+/*void fb_escape(volatile char* curr){
+    int pos = curr-frame_buffer_ptr->base
+    
+}*/
 
 void fb_clean_buf(unsigned short len){
     volatile VGA_CELL* temp_cell = (volatile VGA_CELL*)frame_buffer_ptr->base;

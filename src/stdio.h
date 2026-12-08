@@ -9,8 +9,6 @@
 
 unsigned short fb_print(const char* str);
 
-unsigned int fb_lenstr(const char* str);
-
 void fb_clean_buf(unsigned short len);
 
 void fb_configure_color_attribute(unsigned char fg, unsigned char bg);
