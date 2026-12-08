@@ -1,10 +1,11 @@
 // gdt.h
-#ifndef INCLUDE_GDT_H
-#define INCLUDE_GDT_H
-#define DESCRIPTOR_COUNT        3
-#define DATA_SELECTOR               0x10
-#define CODE_SELECTOR               0x08
-#define NULL_SELECTOR               0x00
+#ifndef GDTH
+#define GDTH
+
+#define DESC_COUNT          3
+#define NULL_SELECTOR           0x0
+#define CODE_SELECTOR           0x08
+#define DATA_SELECTOR           0x10
 
 typedef struct {
     unsigned short limit_low;
@@ -20,13 +21,14 @@ typedef struct {
     unsigned int base;
 } __attribute__((packed)) GDTR;
 
+DESCRIPTOR init_descriptor();
+
 void configure_descriptor(DESCRIPTOR* descriptor, unsigned int base, unsigned int limit, unsigned char access_byte, unsigned char flags);
 
-DESCRIPTOR init_descriptor(unsigned int base, unsigned int limit, unsigned char access_byte, unsigned char flags);
+void configure_gdtr(GDTR* gdtr_reg);
 
-void configure_gdtr(GDTR* gdtr_ptr);
+extern DESCRIPTOR GDT[DESC_COUNT];
 
-
-extern DESCRIPTOR GDT[DESCRIPTOR_COUNT];
 extern GDTR gdtr_reg;
+
 #endif
