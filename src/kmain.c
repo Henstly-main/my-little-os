@@ -4,7 +4,7 @@
 #include "drivers/fb_write.h"
 #include "stdio.h"
 #include "cpu/gdt.h"
-#include "cpu/lgdt.h"
+#include "cpu/gdt_flush.h"
 
 
 
@@ -16,27 +16,32 @@ int kmain(){
     if(serial_is_thre_fifo_empty(SERIAL_COM1_BASE) == 0x20){
         fb_print("COM1 READY!!!");
     }else{
-        fb_print("COM1 NOT READY!!!");
+        fb_print("COM1 NOT READY!!!\n");
     }
-
+    
     serial_data_port_pushl("Hello from kernel!\n");
 
     _Static_assert(sizeof(DESCRIPTOR)==8,"Invalid size of  descriptor");
     _Static_assert(sizeof(GDTR)==6, "Invalid size of GDTR register");
 
 
-    GDT[0] = init_descriptor(0x0,0x0,0x0,0x0);
+    GDT[0] = init_descriptor();
+    GDT[1] = init_descriptor();
+    GDT[2] = init_descriptor();
     
-    GDT[1] = init_descriptor(0x00000000, 0xFFFFF, 0x9A, 0xC);
+    configure_descriptor(GDT+1,0x00000000, 0xFFFFF, 0x9A, 0xC); // code descriptor
     
-    GDT[2] = init_descriptor(0x00000000, 0xFFFFF, 0x92, 0xC);
-    //configure_descriptor(&kernel_code_descriptor, 0x00000000, 0xFFFFF, 0x9A, 0xC);
+    configure_descriptor(GDT+2, 0x00000000, 0xFFFFF, 0x92, 0xC); // data descriptor
+    
     configure_gdtr(&gdtr_reg);
-    serial_data_port_pushl("BEFORE GDT\n");
     load_gdt(&gdtr_reg);
-    fb_write("GDT LOADED!!!")
-    serial_data_port_pushl("GDT LOADED");
-    //configure_descriptor(&kernel_data_descriptor, 0x00000000, 0xFFFFF, 0x92, 0xC);
+
+    GDTR access_gdt = {.base=0, .limit=0};
+    if(v_gdt_access(&access_gdt)!=0 && (access_gdt.base==gdtr_reg.base && access_gdt.limit==gdtr_reg.limit)){
+        serial_data_port_pushl("GDT LOADED!!!");
+        fb_print("GDT LOADED!!!");
+    }
+
     return 0;
 }
 
